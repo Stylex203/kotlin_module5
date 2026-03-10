@@ -36,12 +36,9 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
         text = "Hello $name!",
         modifier = modifier
     )
+    helloUser()
 }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    Kotlin_module5Theme {
-        Greeting("Android")
-    }
+fun helloUser() {
+    println("ЗДАРОВА")
 }
