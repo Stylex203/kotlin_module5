@@ -64,6 +64,11 @@ fun HelloUser(name: String, modifier: Modifier = Modifier) {
 
         Text(
             text = "Good luck, have fun",
+            modifier = modifier
+        )
+
+        Text(
+            text = "Good luck, have fun",
             //modifier = modifier
         )
     }
