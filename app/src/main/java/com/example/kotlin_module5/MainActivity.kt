@@ -67,9 +67,6 @@ fun HelloUser(name: String, modifier: Modifier = Modifier) {
             modifier = modifier
         )
 
-        Text(
-            text = "Good luck, have fun",
-            //modifier = modifier
-        )
+        Numbers(1,2)
     }
 }
