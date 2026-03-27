@@ -1,4 +1,4 @@
-package com.example.kotlin_module5.task2
+package com.example.kotlin_module5
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,10 +22,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Task2Screen() {
+fun Task3Screen() {
     val context = LocalContext.current
 
     Scaffold(
@@ -61,41 +59,41 @@ fun Task2Screen() {
                 modifier = Modifier.padding(bottom = 48.dp)
             )
 
+            // --- Задание 1 ---
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
-                        text = "Задание 2",
+                        text = "Задание 1",
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Галерея фото с кнопкой «Сделать фото»",
+                        text = "Дневник с записью данных в файл",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
                     Text(
-                        text = "Хранение: External App-specific Storage\nЭкспорт: MediaStore (без разрешений на API 29+)",
+                        text = "Хранение: Internal Storage (context.filesDir)\nКаждая запись — отдельный .txt файл",
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                     Button(
                         onClick = {
                             ///
                         },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.secondary
-                        )
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Открыть Задание 2")
+                        Text("Открыть Задание 1")
                     }
                 }
             }
