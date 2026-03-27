@@ -14,14 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.kotlin_module5.task1.DiaryListActivity
-import com.example.kotlin_module5.task2.GalleryActivity
 import com.example.kotlin_module5.ui.theme.Kotlin_module5Theme
 
-/**
- * Главная Activity — точка входа в приложение.
- * Отсюда запускаются экраны Задания 1 и Задания 2.
- */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -100,9 +94,7 @@ fun MainMenuScreen() {
                     )
                     Button(
                         onClick = {
-                            context.startActivity(
-                                Intent(context, DiaryListActivity::class.java)
-                            )
+                            ///
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -139,9 +131,7 @@ fun MainMenuScreen() {
                     )
                     Button(
                         onClick = {
-                            context.startActivity(
-                                Intent(context, GalleryActivity::class.java)
-                            )
+                            ///
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
