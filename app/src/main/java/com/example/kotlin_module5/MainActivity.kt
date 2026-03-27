@@ -10,7 +10,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             Kotlin_module5Theme() {
-                Task3Screen()
+                Task4Screen()
             }
         }
     }

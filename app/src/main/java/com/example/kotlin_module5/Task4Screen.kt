@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Task3Screen() {
+fun Task4Screen() {
     val context = LocalContext.current
 
     Scaffold(
