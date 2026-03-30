@@ -16,7 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.colorspace.WhitePoint
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,15 +30,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
-
-// ── Модель ───────────────────────────────────────────────────────────────────
-
-data class DiaryEntry(
-    val fileName: String,
-    val title: String,
-    val preview: String,
-    val dateFormatted: String
-)
 
 // ── ViewModel ────────────────────────────────────────────────────────────────
 
@@ -124,13 +114,6 @@ class DiaryViewModel : ViewModel() {
             dateFormatted = date
         )
     }
-}
-
-// ── Навигация ────────────────────────────────────────────────────────────────
-
-private sealed class DiaryScreen {
-    object List : DiaryScreen()
-    data class Edit(val fileName: String? = null) : DiaryScreen()
 }
 
 // ── Точка входа ──────────────────────────────────────────────────────────────
