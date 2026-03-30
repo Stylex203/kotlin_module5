@@ -1,9 +1,16 @@
 package com.example.kotlin_module5.task1
 
-import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -11,110 +18,34 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.text.SimpleDateFormat
-import java.util.*
-
-// ── ViewModel ────────────────────────────────────────────────────────────────
-
-class DiaryViewModel : ViewModel() {
-
-    private val _entries = MutableStateFlow<List<DiaryEntry>>(emptyList())
-    val entries: StateFlow<List<DiaryEntry>> = _entries
-
-    private val dateFormat = SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault())
-
-    /** Полное сканирование папки — только один раз при запуске */
-    fun loadEntries(context: Context) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val files = context.filesDir
-                .listFiles { f -> f.name.endsWith(".txt") }
-                ?.sortedByDescending { it.lastModified() }
-                ?: emptyList()
-            _entries.value = files.map { parseFile(it) }
-        }
-    }
-
-    /** Сохранить новую или обновить существующую запись */
-    fun saveEntry(context: Context, fileName: String?, title: String, body: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val timestamp = System.currentTimeMillis()
-            val safeTitle = title.trim()
-                .replace(Regex("[^a-zA-Zа-яА-Я0-9_\\-]"), "")
-                .take(30)
-            val name = fileName
-                ?: if (safeTitle.isNotEmpty()) "${timestamp}_${safeTitle}.txt"
-                else "${timestamp}.txt"
-
-            val file = File(context.filesDir, name)
-            file.writeText("${title.trim()}\n${body}", Charsets.UTF_8)
-
-            val entry = parseFile(file)
-            val current = _entries.value.toMutableList()
-            val existingIndex = current.indexOfFirst { it.fileName == name }
-            if (existingIndex >= 0) {
-                // обновляем на месте без пересканирования
-                current[existingIndex] = entry
-            } else {
-                // добавляем в начало без пересканирования
-                current.add(0, entry)
-            }
-            _entries.value = current
-        }
-    }
-
-    /** Удалить запись без пересканирования */
-    fun deleteEntry(context: Context, fileName: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            File(context.filesDir, fileName).delete()
-            _entries.value = _entries.value.filter { it.fileName != fileName }
-        }
-    }
-
-    /** Прочитать полный текст записи для экрана редактирования */
-    suspend fun readEntry(context: Context, fileName: String): Pair<String, String> =
-        withContext(Dispatchers.IO) {
-            val text = File(context.filesDir, fileName)
-                .readText(Charsets.UTF_8)
-            val newlineIndex = text.indexOf('\n')
-            if (newlineIndex == -1) {
-                Pair(text, "")
-            } else {
-                Pair(text.substring(0, newlineIndex), text.substring(newlineIndex + 1))
-            }
-        }
-
-    private fun parseFile(file: File): DiaryEntry {
-        val text = runCatching { file.readText(Charsets.UTF_8) }.getOrDefault("")
-        val newlineIndex = text.indexOf('\n')
-        val title = if (newlineIndex == -1) text else text.substring(0, newlineIndex)
-        val body = if (newlineIndex == -1) "" else text.substring(newlineIndex + 1)
-        val preview = body.take(40).ifEmpty { title.take(40) }
-        val date = dateFormat.format(Date(file.lastModified()))
-        return DiaryEntry(
-            fileName = file.name,
-            title = title,
-            preview = preview,
-            dateFormatted = date
-        )
-    }
-}
 
 // ── Точка входа ──────────────────────────────────────────────────────────────
 
