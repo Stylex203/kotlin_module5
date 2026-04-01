@@ -120,8 +120,6 @@ fun Task2Screen() {
     )
 }
 
-// ── Экран галереи ─────────────────────────────────────────────────────────────
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GalleryScreen(
