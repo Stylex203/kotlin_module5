@@ -144,7 +144,7 @@ fun GalleryScreen(
                         )
                         if (photos.isNotEmpty()) {
                             Text(
-                                text = "${photos.size} ${pluralPhotos(photos.size)}",
+                                text = "${photos.size}",
                                 fontSize = 12.sp,
                                 color = SubText
                             )
@@ -283,13 +283,4 @@ fun PhotoItem(
             )
         }
     }
-}
-
-// ── Утилиты ──────────────────────────────────────────────────────────────────
-
-private fun pluralPhotos(count: Int): String = when {
-    count % 100 in 11..19 -> "фотографий"
-    count % 10 == 1       -> "фотография"
-    count % 10 in 2..4    -> "фотографии"
-    else                  -> "фотографий"
 }
