@@ -63,7 +63,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 private val Purple400  = Color(0xFF7F77DD)
 private val Purple100  = Color(0xFFEEEDFE)
-private val Purple800  = Color(0xFF3C3489)
 private val BgScreen   = Color(0xFFF3F2FF)
 private val CardBg     = Color.White
 private val SubText    = Color(0xFF9E9E9E)
