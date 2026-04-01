@@ -1,37 +1,46 @@
 package com.example.kotlin_module5.task1
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -41,11 +50,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+
+// ── Цвета ────────────────────────────────────────────────────────────────────
+
+private val Purple400  = Color(0xFF7F77DD)
+private val Purple100  = Color(0xFFEEEDFE)
+private val Purple800  = Color(0xFF3C3489)
+private val BgScreen   = Color(0xFFF3F2FF)
+private val CardBg     = Color.White
+private val SubText    = Color(0xFF9E9E9E)
 
 // ── Точка входа ──────────────────────────────────────────────────────────────
 
@@ -87,91 +108,174 @@ fun DiaryListScreen(
     var menuFor by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
+        containerColor = BgScreen,
         topBar = {
-            TopAppBar(title = { Text("Мой дневник") })
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(
+                            text = "Мой дневник",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        if (entries.isNotEmpty()) {
+                            Text(
+                                text = "${entries.size} ${pluralEntries(entries.size)}",
+                                fontSize = 12.sp,
+                                color = SubText
+                            )
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = BgScreen
+                )
+            )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNewEntry) {
+            FloatingActionButton(
+                onClick = onNewEntry,
+                containerColor = Purple400,
+                contentColor = Color.White,
+                shape = RoundedCornerShape(16.dp)
+            ) {
                 Icon(Icons.Default.Add, contentDescription = "Новая запись")
             }
         }
     ) { padding ->
 
         if (entries.isEmpty()) {
+            // ── Пустой экран ─────────────────────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Purple100),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "📓", fontSize = 32.sp)
+                    }
                     Text(
                         text = "У вас пока нет записей",
-                        style = MaterialTheme.typography.titleMedium
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
-                    Spacer(Modifier.height(8.dp))
                     Text(
                         text = "Нажмите +, чтобы создать первую",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        fontSize = 13.sp,
+                        color = SubText
                     )
                 }
             }
         } else {
+            // ── Список записей ────────────────────────────────────────────────
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(vertical = 8.dp)
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(entries, key = { it.fileName }) { entry ->
                     Box {
-                        ListItem(
-                            headlineContent = {
-                                Text(
-                                    text = entry.title.ifEmpty { entry.fileName },
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .combinedClickable(
+                                    onClick = { onOpenEntry(entry.fileName) },
+                                    onLongClick = { menuFor = entry.fileName }
+                                ),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = CardBg),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Purple100)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = 5.dp)
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            Purple100
+                                        )
                                 )
-                            },
-                            supportingContent = {
-                                Column {
+
+                                Spacer(Modifier.width(12.dp))
+
+                                Column(modifier = Modifier.weight(1f)) {
+
+                                    Text(
+                                        text = entry.title.ifEmpty { "Без заголовка" },
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+
+                                    Spacer(Modifier.height(3.dp))
+
                                     Text(
                                         text = entry.preview,
+                                        fontSize = 13.sp,
+                                        color = SubText,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        style = MaterialTheme.typography.bodySmall
+                                        overflow = TextOverflow.Ellipsis
                                     )
+
+                                    Spacer(Modifier.height(6.dp))
+
                                     Text(
                                         text = entry.dateFormatted,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        fontSize = 11.sp,
+                                        color = SubText.copy(alpha = 0.7f)
                                     )
                                 }
-                            },
-                            trailingContent = {
-                                IconButton(onClick = { menuFor = entry.fileName }) {
-                                    Icon(Icons.Default.MoreVert, contentDescription = "Меню")
+
+                                IconButton(
+                                    onClick = { menuFor = entry.fileName },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.MoreVert,
+                                        contentDescription = "Меню",
+                                        tint = SubText,
+                                        modifier = Modifier.size(18.dp)
+                                    )
                                 }
-                            },
-                            modifier = Modifier.combinedClickable(
-                                onClick = { onOpenEntry(entry.fileName) },
-                                onLongClick = { menuFor = entry.fileName }
-                            )
-                        )
-                        HorizontalDivider()
+                            }
+                        }
 
                         DropdownMenu(
                             expanded = menuFor == entry.fileName,
                             onDismissRequest = { menuFor = null }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Удалить") },
+                                text = {
+                                    Text("Удалить", color = MaterialTheme.colorScheme.error)
+                                },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Default.Delete,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(18.dp)
                                     )
                                 },
                                 onClick = {
@@ -182,6 +286,7 @@ fun DiaryListScreen(
                         }
                     }
                 }
+                item { Spacer(Modifier.height(72.dp)) }
             }
         }
     }
@@ -210,6 +315,7 @@ fun DiaryEditScreen(
     }
 
     Scaffold(
+        containerColor = BgScreen,
         topBar = {
             TopAppBar(
                 title = { Text(if (isNew) "Новая запись" else "Редактировать") },
@@ -217,7 +323,8 @@ fun DiaryEditScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад"
+                            contentDescription = "Назад",
+                            tint = Purple400
                         )
                     }
                 },
@@ -231,12 +338,16 @@ fun DiaryEditScreen(
                         }
                     ) {
                         Text(
-                            text = "✓",
-                            color = Color.Green,
-                            style = MaterialTheme.typography.titleLarge,
+                            text = "Сохранить",
+                            color = Purple400,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 15.sp
                         )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = BgScreen
+                )
             )
         }
     ) { padding ->
@@ -250,19 +361,63 @@ fun DiaryEditScreen(
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Заголовок (опционально)", color = Color.Green) },
+                placeholder = {
+                    Text("Заголовок", color = SubText, fontSize = 14.sp)
+                },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Purple400,
+                    unfocusedBorderColor = Purple100,
+                    focusedContainerColor = CardBg,
+                    unfocusedContainerColor = CardBg,
+                    cursorColor = Purple400
+                ),
+                textStyle = LocalTextStyle.current.copy(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium
+                )
             )
+
             OutlinedTextField(
                 value = body,
                 onValueChange = { body = it },
-                label = { Text("Ваша запись...") },
+                placeholder = {
+                    Text("Ваша запись...", color = SubText, fontSize = 14.sp)
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                maxLines = Int.MAX_VALUE
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Purple400,
+                    unfocusedBorderColor = Purple100,
+                    focusedContainerColor = CardBg,
+                    unfocusedContainerColor = CardBg,
+                    cursorColor = Purple400
+                ),
+                textStyle = LocalTextStyle.current.copy(
+                    fontSize = 15.sp,
+                    lineHeight = 24.sp
+                )
+            )
+
+            Text(
+                text = "${body.length} символов",
+                fontSize = 11.sp,
+                color = SubText,
+                modifier = Modifier.align(Alignment.End)
             )
         }
     }
+}
+
+// ── Утилиты ──────────────────────────────────────────────────────────────────
+
+private fun pluralEntries(count: Int): String = when {
+    count % 100 in 11..19 -> "записей"
+    count % 10 == 1       -> "запись"
+    count % 10 in 2..4    -> "записи"
+    else                  -> "записей"
 }
