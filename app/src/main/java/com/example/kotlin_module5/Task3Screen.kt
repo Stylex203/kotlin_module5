@@ -69,7 +69,7 @@ private val SubText   = Color(0xFF9E9E9E)
 // ── Точка входа ──────────────────────────────────────────────────────────────
 
 @Composable
-fun Task2Screen() {
+fun Task3Screen() {
     val context = LocalContext.current
     val vm: GalleryViewModel = viewModel()
     val photos by vm.photos.collectAsState()
