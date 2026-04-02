@@ -108,10 +108,10 @@ fun Task2Screen() {
     }
 
     GalleryScreen(
-        photos            = photos,
+        photos = photos,
         snackbarHostState = snackbarHostState,
-        onTakePhoto       = { permissionLauncher.launch(Manifest.permission.CAMERA) },
-        onExportPhoto     = { file ->
+        onTakePhoto = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+        onExportPhoto = { file ->
             scope.launch {
                 val ok = vm.exportToGallery(context, file)
                 if (ok) snackbarHostState.showSnackbar("Фото добавлено в галерею")
@@ -156,10 +156,10 @@ fun GalleryScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick        = onTakePhoto,
+                onClick = onTakePhoto,
                 containerColor = Purple400,
-                contentColor   = Color.White,
-                shape          = RoundedCornerShape(16.dp)
+                contentColor = Color.White,
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Сделать фото")
             }
@@ -167,10 +167,10 @@ fun GalleryScreen(
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState) { data ->
                 Snackbar(
-                    snackbarData  = data,
+                    snackbarData = data,
                     containerColor = Purple400,
-                    contentColor  = Color.White,
-                    shape         = RoundedCornerShape(12.dp)
+                    contentColor = Color.White,
+                    shape = RoundedCornerShape(12.dp)
                 )
             }
         }
@@ -198,10 +198,10 @@ fun GalleryScreen(
                         Text(text = "📷", fontSize = 32.sp)
                     }
                     Text(
-                        text       = "У вас пока нет фото",
-                        fontSize   = 16.sp,
+                        text = "У вас пока нет фото",
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
-                        color      = Color(0xFF1C1B1F)
+                        color = Color(0xFF1C1B1F)
                     )
                     Text(
                         text     = "Сделайте первое!",
@@ -221,9 +221,9 @@ fun GalleryScreen(
         } else {
             // ── Сетка фото 3 колонки ─────────────────────────────────────────
             LazyVerticalGrid(
-                columns             = GridCells.Fixed(3),
-                modifier            = Modifier.fillMaxSize().padding(padding),
-                contentPadding      = PaddingValues(8.dp),
+                columns = GridCells.Fixed(3),
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -252,10 +252,10 @@ fun PhotoItem(
     ) {
         // Само фото
         Image(
-            painter            = rememberAsyncImagePainter(model = file),
+            painter = rememberAsyncImagePainter(model = file),
             contentDescription = file.name,
-            contentScale       = ContentScale.Crop,
-            modifier           = Modifier.fillMaxSize()
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
         )
 
         // Кнопка экспорта — поверх фото снизу справа
@@ -266,9 +266,9 @@ fun PhotoItem(
                 .clip(RoundedCornerShape(8.dp))
                 .background(Purple400.copy(alpha = 0.88f))
                 .clickable(
-                    onClick            = onExport,
-                    indication         = null,
-                    interactionSource  = remember { MutableInteractionSource() }
+                    onClick = onExport,
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
                 )
                 .padding(horizontal = 7.dp, vertical = 4.dp),
             contentAlignment = Alignment.Center
