@@ -118,13 +118,6 @@ fun DiaryListScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onBackground
                         )
-                        if (entries.isNotEmpty()) {
-                            Text(
-                                text = "${entries.size} ${pluralEntries(entries.size)}",
-                                fontSize = 12.sp,
-                                color = SubText
-                            )
-                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -410,13 +403,4 @@ fun DiaryEditScreen(
             )
         }
     }
-}
-
-// ── Утилиты ──────────────────────────────────────────────────────────────────
-
-private fun pluralEntries(count: Int): String = when {
-    count % 100 in 11..19 -> "записей"
-    count % 10 == 1       -> "запись"
-    count % 10 in 2..4    -> "записи"
-    else                  -> "записей"
 }
