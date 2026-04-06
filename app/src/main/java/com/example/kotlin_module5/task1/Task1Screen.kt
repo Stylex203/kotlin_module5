@@ -59,16 +59,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-// ── Цвета ────────────────────────────────────────────────────────────────────
-
-private val Purple400  = Color(0xFF7F77DD)
-private val Purple100  = Color(0xFFEEEDFE)
-private val BgScreen   = Color(0xFFF3F2FF)
-private val CardBg     = Color.White
-private val SubText    = Color(0xFF9E9E9E)
-
-// ── Точка входа ──────────────────────────────────────────────────────────────
-
 @Composable
 fun Task1Screen() {
     val context = LocalContext.current
@@ -404,3 +394,9 @@ fun DiaryEditScreen(
         }
     }
 }
+
+private val Purple400 = Color(0xFF7F77DD)
+private val Purple100 = Color(0xFFEEEDFE)
+private val BgScreen = Color(0xFFF3F2FF)
+private val CardBg = Color.White
+private val SubText = Color(0xFF9E9E9E)
