@@ -97,30 +97,13 @@ fun DiaryListScreen(
     var menuFor by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
-        containerColor = BgScreen,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "Мой дневник",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BgScreen
-                )
-            )
-        },
+        containerColor = Color(0xFF7F77DD),
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onNewEntry,
-                containerColor = Purple400,
-                contentColor = Color.White,
-                shape = RoundedCornerShape(16.dp)
+                containerColor = Color.White,
+                contentColor = Color(0xFF7F77DD),
+                shape = RoundedCornerShape(16.dp),
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Новая запись")
             }
@@ -139,25 +122,15 @@ fun DiaryListScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Purple100),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(text = "📓", fontSize = 32.sp)
-                    }
                     Text(
                         text = "У вас пока нет записей",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onBackground
+                        fontSize = 20.sp,
+                        color = Color.White
                     )
                     Text(
                         text = "Нажмите +, чтобы создать первую",
-                        fontSize = 13.sp,
-                        color = SubText
+                        fontSize = 18.sp,
+                        color = Color.White
                     )
                 }
             }
@@ -180,9 +153,9 @@ fun DiaryListScreen(
                                     onLongClick = { menuFor = entry.fileName }
                                 ),
                             shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = CardBg),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Purple100)
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White)
                         ) {
                             Row(
                                 modifier = Modifier.padding(14.dp),
@@ -194,7 +167,7 @@ fun DiaryListScreen(
                                         .size(8.dp)
                                         .clip(CircleShape)
                                         .background(
-                                            Purple100
+                                            Color.Black
                                         )
                                 )
 
@@ -216,7 +189,7 @@ fun DiaryListScreen(
                                     Text(
                                         text = entry.preview,
                                         fontSize = 13.sp,
-                                        color = SubText,
+                                        color = Color.Black,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -226,7 +199,7 @@ fun DiaryListScreen(
                                     Text(
                                         text = entry.dateFormatted,
                                         fontSize = 11.sp,
-                                        color = SubText.copy(alpha = 0.7f)
+                                        color = Color.Black.copy(alpha = 0.7f)
                                     )
                                 }
 
@@ -237,7 +210,7 @@ fun DiaryListScreen(
                                     Icon(
                                         imageVector = Icons.Default.MoreVert,
                                         contentDescription = "Меню",
-                                        tint = SubText,
+                                        tint = Color.Black,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -297,16 +270,16 @@ fun DiaryEditScreen(
     }
 
     Scaffold(
-        containerColor = BgScreen,
+        containerColor = Color(0xFF7F77DD),
         topBar = {
             TopAppBar(
-                title = { Text(if (isNew) "Новая запись" else "Редактировать") },
+                title = { Text(if (isNew) "Новая запись" else "Редактировать", color = Color.White)},
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Назад",
-                            tint = Purple400
+                            tint = Color.White
                         )
                     }
                 },
@@ -321,14 +294,14 @@ fun DiaryEditScreen(
                     ) {
                         Text(
                             text = "Сохранить",
-                            color = Purple400,
+                            color = Color.White,
                             fontWeight = FontWeight.Medium,
                             fontSize = 15.sp
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BgScreen
+                    containerColor = Color(0xFF7F77DD)
                 )
             )
         }
@@ -344,17 +317,17 @@ fun DiaryEditScreen(
                 value = title,
                 onValueChange = { title = it },
                 placeholder = {
-                    Text("Заголовок", color = SubText, fontSize = 14.sp)
+                    Text("Заголовок", color = Color.Black, fontSize = 14.sp)
                 },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Purple400,
-                    unfocusedBorderColor = Purple100,
-                    focusedContainerColor = CardBg,
-                    unfocusedContainerColor = CardBg,
-                    cursorColor = Purple400
+                    focusedBorderColor = Color(0xFF7F77DD),
+                    unfocusedBorderColor = Color.White,
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    cursorColor = Color(0xFF7F77DD)
                 ),
                 textStyle = LocalTextStyle.current.copy(
                     fontSize = 15.sp,
@@ -366,37 +339,24 @@ fun DiaryEditScreen(
                 value = body,
                 onValueChange = { body = it },
                 placeholder = {
-                    Text("Ваша запись...", color = SubText, fontSize = 14.sp)
+                    Text("Ваша запись...", color = Color.Black, fontSize = 14.sp)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Purple400,
-                    unfocusedBorderColor = Purple100,
-                    focusedContainerColor = CardBg,
-                    unfocusedContainerColor = CardBg,
-                    cursorColor = Purple400
+                    focusedBorderColor = Color(0xFF7F77DD),
+                    unfocusedBorderColor = Color.White,
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    cursorColor = Color(0xFF7F77DD)
                 ),
                 textStyle = LocalTextStyle.current.copy(
                     fontSize = 15.sp,
                     lineHeight = 24.sp
                 )
             )
-
-            Text(
-                text = "${body.length} символов",
-                fontSize = 11.sp,
-                color = SubText,
-                modifier = Modifier.align(Alignment.End)
-            )
         }
     }
 }
-
-private val Purple400 = Color(0xFF7F77DD)
-private val Purple100 = Color(0xFFEEEDFE)
-private val BgScreen = Color(0xFFF3F2FF)
-private val CardBg = Color.White
-private val SubText = Color(0xFF9E9E9E)
