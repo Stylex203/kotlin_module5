@@ -57,6 +57,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberAsyncImagePainter
 import kotlinx.coroutines.launch
 import java.io.File
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 
 // ── Цвета ────────────────────────────────────────────────────────────────────
 
@@ -240,15 +242,65 @@ fun GalleryScreen(
 
 // ── Элемент сетки ─────────────────────────────────────────────────────────────
 
+//@Composable
+//fun PhotoItem(
+//    file: File,
+//    onExport: () -> Unit
+//) {
+//    Box(
+//        modifier = Modifier
+//            .aspectRatio(1f)
+//            .clip(RoundedCornerShape(12.dp))
+//    ) {
+//        // Само фото
+//        Image(
+//            painter = rememberAsyncImagePainter(model = file),
+//            contentDescription = file.name,
+//            contentScale = ContentScale.Crop,
+//            modifier = Modifier.fillMaxSize()
+//        )
+//
+//        // Кнопка экспорта — поверх фото снизу справа
+//        Box(
+//            modifier = Modifier
+//                .align(Alignment.BottomEnd)
+//                .padding(5.dp)
+//                .clip(RoundedCornerShape(8.dp))
+//                .background(Purple400.copy(alpha = 0.88f))
+//                .clickable(
+//                    onClick = onExport,
+//                    indication = null,
+//                    interactionSource = remember { MutableInteractionSource() }
+//                )
+//                .padding(horizontal = 7.dp, vertical = 4.dp),
+//            contentAlignment = Alignment.Center
+//        ) {
+//            Text(
+//                text       = "↑",
+//                fontSize   = 13.sp,
+//                color      = Color.White,
+//                fontWeight = FontWeight.Bold
+//            )
+//        }
+//    }
+//}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PhotoItem(
     file: File,
     onExport: () -> Unit
 ) {
+    var showExport by remember { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
+            .combinedClickable(
+                onClick = { showExport = false },
+                onLongClick = { showExport = true }
+            )
     ) {
         // Само фото
         Image(
@@ -258,27 +310,38 @@ fun PhotoItem(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Кнопка экспорта — поверх фото снизу справа
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(5.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Purple400.copy(alpha = 0.88f))
-                .clickable(
-                    onClick = onExport,
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
-                )
-                .padding(horizontal = 7.dp, vertical = 4.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text       = "↑",
-                fontSize   = 13.sp,
-                color      = Color.White,
-                fontWeight = FontWeight.Bold
+        // Затемнение фона при показе кнопки
+        if (showExport) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.35f))
             )
+
+            // Кнопка экспорта по центру
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Purple400)
+                    .clickable(
+                        onClick = {
+                            onExport()
+                            showExport = false
+                        },
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    )
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Экспорт",
+                    fontSize = 12.sp,
+                    color = Color.White,
+                    fontWeight = FontWeight.Medium
+                )
+            }
         }
     }
 }
