@@ -161,18 +161,6 @@ fun DiaryListScreen(
                                 modifier = Modifier.padding(14.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .padding(top = 5.dp)
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            Color.Black
-                                        )
-                                )
-
-                                Spacer(Modifier.width(12.dp))
-
                                 Column(modifier = Modifier.weight(1f)) {
 
                                     Text(
