@@ -1,7 +1,6 @@
 package com.example.kotlin_module5.task1
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,10 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -50,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -83,8 +79,6 @@ fun Task1Screen() {
     }
 }
 
-// ── Экран списка ─────────────────────────────────────────────────────────────
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun DiaryListScreen(
@@ -111,7 +105,7 @@ fun DiaryListScreen(
     ) { padding ->
 
         if (entries.isEmpty()) {
-            // ── Пустой экран ─────────────────────────────────────────────────
+            //Пустой экран
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -135,7 +129,7 @@ fun DiaryListScreen(
                 }
             }
         } else {
-            // ── Список записей ────────────────────────────────────────────────
+            //Список записей
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -234,8 +228,6 @@ fun DiaryListScreen(
         }
     }
 }
-
-// ── Экран создания / редактирования ──────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
