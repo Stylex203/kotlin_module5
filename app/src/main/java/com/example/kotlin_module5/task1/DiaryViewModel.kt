@@ -76,14 +76,14 @@ class DiaryViewModel : ViewModel() {
             if (newlineIndex == -1) {
                 Pair(text, "")
             } else {
-                Pair(text.substring(0, newlineIndex), text.substring(newlineIndex + 1))
+                Pair(text.take(newlineIndex), text.substring(newlineIndex + 1))
             }
         }
 
     private fun parseFile(file: File): DiaryEntry {
         val text = runCatching { file.readText(Charsets.UTF_8) }.getOrDefault("")
         val newlineIndex = text.indexOf('\n')
-        val title = if (newlineIndex == -1) text else text.substring(0, newlineIndex)
+        val title = if (newlineIndex == -1) text else text.take(newlineIndex)
         val body = if (newlineIndex == -1) "" else text.substring(newlineIndex + 1)
         val preview = body.take(40).ifEmpty { title.take(40) }
         val date = dateFormat.format(Date(file.lastModified()))
