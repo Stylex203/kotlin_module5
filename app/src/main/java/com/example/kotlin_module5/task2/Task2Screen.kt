@@ -3,28 +3,24 @@ package com.example.kotlin_module5.task2
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -33,8 +29,6 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -57,8 +51,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberAsyncImagePainter
 import kotlinx.coroutines.launch
 import java.io.File
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 
 @Composable
 fun Task2Screen() {
@@ -145,7 +137,6 @@ fun GalleryScreen(
     ) { padding ->
 
         if (photos.isEmpty()) {
-            // ── Пустой экран ─────────────────────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -170,7 +161,6 @@ fun GalleryScreen(
                 }
             }
         } else {
-            // ── Сетка фото 3 колонки ─────────────────────────────────────────
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -180,7 +170,7 @@ fun GalleryScreen(
             ) {
                 items(photos, key = { it.absolutePath }) { file ->
                     PhotoItem(
-                        file     = file,
+                        file = file,
                         onExport = { onExportPhoto(file) }
                     )
                 }
@@ -189,69 +179,23 @@ fun GalleryScreen(
     }
 }
 
-// ── Элемент сетки ─────────────────────────────────────────────────────────────
-
-//@Composable
-//fun PhotoItem(
-//    file: File,
-//    onExport: () -> Unit
-//) {
-//    Box(
-//        modifier = Modifier
-//            .aspectRatio(1f)
-//            .clip(RoundedCornerShape(12.dp))
-//    ) {
-//        // Само фото
-//        Image(
-//            painter = rememberAsyncImagePainter(model = file),
-//            contentDescription = file.name,
-//            contentScale = ContentScale.Crop,
-//            modifier = Modifier.fillMaxSize()
-//        )
-//
-//        // Кнопка экспорта — поверх фото снизу справа
-//        Box(
-//            modifier = Modifier
-//                .align(Alignment.BottomEnd)
-//                .padding(5.dp)
-//                .clip(RoundedCornerShape(8.dp))
-//                .background(Purple400.copy(alpha = 0.88f))
-//                .clickable(
-//                    onClick = onExport,
-//                    indication = null,
-//                    interactionSource = remember { MutableInteractionSource() }
-//                )
-//                .padding(horizontal = 7.dp, vertical = 4.dp),
-//            contentAlignment = Alignment.Center
-//        ) {
-//            Text(
-//                text       = "↑",
-//                fontSize   = 13.sp,
-//                color      = Color.White,
-//                fontWeight = FontWeight.Bold
-//            )
-//        }
-//    }
-//}
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PhotoItem(
     file: File,
     onExport: () -> Unit
 ) {
-    var showExport by remember { mutableStateOf(false) }
+    var showMenu by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
             .combinedClickable(
-                onClick = { showExport = false },
-                onLongClick = { showExport = true }
+                onClick = { },
+                onLongClick = { showMenu = true }
             )
     ) {
-        // Само фото
         Image(
             painter = rememberAsyncImagePainter(model = file),
             contentDescription = file.name,
@@ -259,38 +203,17 @@ fun PhotoItem(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Затемнение фона при показе кнопки
-        if (showExport) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.35f))
+        DropdownMenu(
+            expanded = showMenu,
+            onDismissRequest = { showMenu = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text("Экспорт в галерею") },
+                onClick = {
+                    onExport()
+                    showMenu = false
+                }
             )
-
-            // Кнопка экспорта по центру
-            Box(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.Blue)
-                    .clickable(
-                        onClick = {
-                            onExport()
-                            showExport = false
-                        },
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    )
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Экспорт",
-                    fontSize = 12.sp,
-                    color = Color.White,
-                    fontWeight = FontWeight.Medium
-                )
-            }
         }
     }
 }
