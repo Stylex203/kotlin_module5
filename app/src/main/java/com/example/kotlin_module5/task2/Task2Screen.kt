@@ -60,16 +60,6 @@ import java.io.File
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 
-// ── Цвета ────────────────────────────────────────────────────────────────────
-
-private val Purple400 = Color(0xFF7F77DD)
-private val Purple100 = Color(0xFFEEEDFE)
-private val BgScreen  = Color(0xFFF3F2FF)
-private val SubText   = Color(0xFF9E9E9E)
-
-
-// ── Точка входа ──────────────────────────────────────────────────────────────
-
 @Composable
 fun Task2Screen() {
     val context = LocalContext.current
@@ -131,35 +121,11 @@ fun GalleryScreen(
     onExportPhoto: (File) -> Unit
 ) {
     Scaffold(
-        containerColor = BgScreen,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "Моя галерея",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF1C1B1F)
-                        )
-                        if (photos.isNotEmpty()) {
-                            Text(
-                                text = "${photos.size}",
-                                fontSize = 12.sp,
-                                color = SubText
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BgScreen
-                )
-            )
-        },
+        containerColor = Color.LightGray,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onTakePhoto,
-                containerColor = Purple400,
+                containerColor = Color.Blue,
                 contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -170,7 +136,7 @@ fun GalleryScreen(
             SnackbarHost(hostState = snackbarHostState) { data ->
                 Snackbar(
                     snackbarData = data,
-                    containerColor = Purple400,
+                    containerColor = Color.Blue,
                     contentColor = Color.White,
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -190,34 +156,17 @@ fun GalleryScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Purple100),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(text = "📷", fontSize = 32.sp)
-                    }
                     Text(
                         text = "У вас пока нет фото",
-                        fontSize = 16.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color(0xFF1C1B1F)
                     )
                     Text(
-                        text     = "Сделайте первое!",
-                        fontSize = 13.sp,
-                        color    = SubText
+                        text = "Сделайте первое!",
+                        fontSize = 18.sp,
+                        color = Color.Black
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = onTakePhoto,
-                        colors  = ButtonDefaults.buttonColors(containerColor = Purple400),
-                        shape   = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Сделать первое фото", color = Color.White)
-                    }
                 }
             }
         } else {
@@ -323,7 +272,7 @@ fun PhotoItem(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Purple400)
+                    .background(Color.Blue)
                     .clickable(
                         onClick = {
                             onExport()
