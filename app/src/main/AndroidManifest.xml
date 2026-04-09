@@ -31,7 +31,6 @@
             </intent-filter>
         </activity>
 
-        <!-- FileProvider для передачи URI файла в камеру -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
