@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<paths>
+    <!-- Вместо files-path используйте external-files-path -->
+    <external-files-path name="external_private" path="Pictures/" />
 
-</PreferenceScreen>
+    <!-- Или проще: разрешить всю внешнюю приватную директорию -->
+    <external-files-path name="all_files" path="." />
+</paths>
