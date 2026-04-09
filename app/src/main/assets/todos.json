@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "title": "Купить молоко",
+    "description": "2 литра, обезжиренное",
+    "isCompleted": false
+  },
+  {
+    "id": 2,
+    "title": "Позвонить маме",
+    "description": "Спросить про выходные",
+    "isCompleted": true
+  },
+  {
+    "id": 3,
+    "title": "Сделать ДЗ по Android",
+    "description": "Clean Architecture + Compose",
+    "isCompleted": true
+  },
+  {
+    "id": 4,
+    "title": "Купить хлеб",
+    "description": "Белый и черный",
+    "isCompleted": false
+  },
+  {
+    "id": 5,
+    "title": "Поиграть в доту с пацанами",
+    "description": "В 20:00",
+    "isCompleted": true
+  },
+  {
+    "id": 6,
+    "title": "Написать старосте",
+    "description": "Узнать расписание сессии",
+    "isCompleted": false
+  },
+  {
+    "id": 7,
+    "title": "Поставить будильник на 7:00",
+    "description": "К первой паре",
+    "isCompleted": false
+  },
+  {
+    "id": 8,
+    "title": "Поговорить с девушкой",
+    "description": "Спросить как прошел день",
+    "isCompleted": true
+  },
+  {
+    "id": 9,
+    "title": "Выпить таблетку в 22:00",
+    "description": "После ужина",
+    "isCompleted": false
+  }
+]
