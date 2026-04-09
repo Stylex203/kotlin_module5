@@ -3,28 +3,24 @@ package com.example.kotlin_module5
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -33,8 +29,6 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -57,16 +51,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberAsyncImagePainter
 import kotlinx.coroutines.launch
 import java.io.File
-
-// ── Цвета ────────────────────────────────────────────────────────────────────
-
-private val Purple400 = Color(0xFF7F77DD)
-private val Purple100 = Color(0xFFEEEDFE)
-private val BgScreen  = Color(0xFFF3F2FF)
-private val SubText   = Color(0xFF9E9E9E)
-
-
-// ── Точка входа ──────────────────────────────────────────────────────────────
 
 @Composable
 fun Task3Screen() {
@@ -129,35 +113,11 @@ fun GalleryScreen(
     onExportPhoto: (File) -> Unit
 ) {
     Scaffold(
-        containerColor = BgScreen,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "Моя галерея",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF1C1B1F)
-                        )
-                        if (photos.isNotEmpty()) {
-                            Text(
-                                text = "${photos.size}",
-                                fontSize = 12.sp,
-                                color = SubText
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BgScreen
-                )
-            )
-        },
+        containerColor = Color.LightGray,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onTakePhoto,
-                containerColor = Purple400,
+                containerColor = Color.Blue,
                 contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -168,7 +128,7 @@ fun GalleryScreen(
             SnackbarHost(hostState = snackbarHostState) { data ->
                 Snackbar(
                     snackbarData = data,
-                    containerColor = Purple400,
+                    containerColor = Color.Blue,
                     contentColor = Color.White,
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -177,7 +137,6 @@ fun GalleryScreen(
     ) { padding ->
 
         if (photos.isEmpty()) {
-            // ── Пустой экран ─────────────────────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -188,38 +147,20 @@ fun GalleryScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Purple100),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(text = "📷", fontSize = 32.sp)
-                    }
                     Text(
                         text = "У вас пока нет фото",
-                        fontSize = 16.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color(0xFF1C1B1F)
                     )
                     Text(
-                        text     = "Сделайте первое!",
-                        fontSize = 13.sp,
-                        color    = SubText
+                        text = "Сделайте первое!",
+                        fontSize = 18.sp,
+                        color = Color.Black
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = onTakePhoto,
-                        colors  = ButtonDefaults.buttonColors(containerColor = Purple400),
-                        shape   = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Сделать первое фото", color = Color.White)
-                    }
                 }
             }
         } else {
-            // ── Сетка фото 3 колонки ─────────────────────────────────────────
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -229,7 +170,7 @@ fun GalleryScreen(
             ) {
                 items(photos, key = { it.absolutePath }) { file ->
                     PhotoItem(
-                        file     = file,
+                        file = file,
                         onExport = { onExportPhoto(file) }
                     )
                 }
@@ -238,19 +179,23 @@ fun GalleryScreen(
     }
 }
 
-// ── Элемент сетки ─────────────────────────────────────────────────────────────
-
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PhotoItem(
     file: File,
     onExport: () -> Unit
 ) {
+    var showMenu by remember { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
+            .combinedClickable(
+                onClick = { },
+                onLongClick = { showMenu = true }
+            )
     ) {
-        // Само фото
         Image(
             painter = rememberAsyncImagePainter(model = file),
             contentDescription = file.name,
@@ -258,26 +203,16 @@ fun PhotoItem(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Кнопка экспорта — поверх фото снизу справа
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(5.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Purple400.copy(alpha = 0.88f))
-                .clickable(
-                    onClick = onExport,
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
-                )
-                .padding(horizontal = 7.dp, vertical = 4.dp),
-            contentAlignment = Alignment.Center
+        DropdownMenu(
+            expanded = showMenu,
+            onDismissRequest = { showMenu = false }
         ) {
-            Text(
-                text       = "↑",
-                fontSize   = 13.sp,
-                color      = Color.White,
-                fontWeight = FontWeight.Bold
+            DropdownMenuItem(
+                text = { Text("Экспорт в галерею") },
+                onClick = {
+                    onExport()
+                    showMenu = false
+                }
             )
         }
     }
