@@ -61,12 +61,10 @@ fun Task2Screen() {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Файл куда камера запишет фото
     var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
 
     LaunchedEffect(Unit) { vm.loadPhotos(context) }
 
-    // Лаунчер камеры
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
