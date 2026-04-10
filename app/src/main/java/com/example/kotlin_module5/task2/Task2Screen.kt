@@ -3,7 +3,6 @@ package com.example.kotlin_module5.task2
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -44,66 +42,75 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import coil.compose.rememberAsyncImagePainter
 import kotlinx.coroutines.launch
 import java.io.File
 
-@Composable
-fun Task2Screen() {
-    val context = LocalContext.current
-    val vm: GalleryViewModel = viewModel()
-    val photos by vm.photos.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-
-    var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
-
-    LaunchedEffect(Unit) { vm.loadPhotos(context) }
-
-    val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicture()
-    ) { success ->
-        if (success) {
-            pendingPhotoFile?.let { vm.addPhoto(it) }
-        }
-        pendingPhotoFile = null
-    }
-
-    // Лаунчер разрешения камеры
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            val file = vm.createPhotoFile(context)
-            pendingPhotoFile = file
-            val uri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.provider",
-                file
-            )
-            cameraLauncher.launch(uri)
-        }
-    }
-
-    GalleryScreen(
-        photos = photos,
-        snackbarHostState = snackbarHostState,
-        onTakePhoto = { permissionLauncher.launch(Manifest.permission.CAMERA) },
-        onExportPhoto = { file ->
-            scope.launch {
-                val ok = vm.exportToGallery(context, file)
-                if (ok) snackbarHostState.showSnackbar("Фото добавлено в галерею")
-            }
-        }
-    )
+private object NavStates {
+    const val GALLERY = "gallery"
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Task2Screen(viewModel: GalleryViewModel = viewModel()) {
+    val navController = rememberNavController()
+
+    NavHost(navController = navController, startDestination = NavStates.GALLERY) {
+        composable(NavStates.GALLERY) {
+            val context = LocalContext.current
+            val photos by viewModel.photos.collectAsState()
+            val snackbarHostState = remember { SnackbarHostState() }
+            val scope = rememberCoroutineScope()
+
+            var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
+
+            LaunchedEffect(Unit) { viewModel.loadPhotos(context) }
+
+            val cameraLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.TakePicture()
+            ) { success ->
+                if (success) {
+                    pendingPhotoFile?.let { viewModel.addPhoto(it) }
+                }
+                pendingPhotoFile = null
+            }
+
+            val permissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission()
+            ) { granted ->
+                if (granted) {
+                    val file = viewModel.createPhotoFile(context)
+                    pendingPhotoFile = file
+                    val uri = FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.provider",
+                        file
+                    )
+                    cameraLauncher.launch(uri)
+                }
+            }
+
+            GalleryScreen(
+                photos = photos,
+                snackbarHostState = snackbarHostState,
+                onTakePhoto = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                onExportPhoto = { file ->
+                    scope.launch {
+                        val ok = viewModel.exportToGallery(context, file)
+                        if (ok) snackbarHostState.showSnackbar("Фото добавлено в галерею")
+                    }
+                }
+            )
+        }
+    }
+}
+
 @Composable
 fun GalleryScreen(
     photos: List<File>,
@@ -178,7 +185,6 @@ fun GalleryScreen(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PhotoItem(
     file: File,
