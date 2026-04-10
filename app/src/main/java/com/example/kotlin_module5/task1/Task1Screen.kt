@@ -42,46 +42,46 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 
 object NavStates {
-    const val LIST = "list"
-    const val NEW_ENTRY = "new_entry"
-    const val EDIT_ENTRY = "edit_entry/{fileName}"
+    const val RECORD_LIST = "record_list"
+    const val NEW_RECORD = "new_record"
+    const val EDIT_RECORD = "edit_record"
 
-    fun editEntry(fileName: String) = "edit_entry/$fileName"
+    fun editEntry(fileName: String) = "edit_record/$fileName"
 }
 
 @Composable
-fun Task1Screen(viewModel: EntriesViewModel = viewModel()) {
+fun Task1Screen(viewModel: RecordsViewModel = viewModel()) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = NavStates.LIST) {
-        composable(NavStates.LIST) {
-            EntriesListScreen(
+    NavHost(navController = navController, startDestination = NavStates.RECORD_LIST) {
+        composable(NavStates.RECORD_LIST) {
+            RecordScreen(
                 viewModel = viewModel,
-                onNewEntry = { navController.navigate(NavStates.NEW_ENTRY) },
-                onOpenEntry = { entry -> navController.navigate(NavStates.editEntry(entry.fileName))
+                onNewEntry = { navController.navigate(NavStates.NEW_RECORD) },
+                onOpenEntry = { record -> navController.navigate(NavStates.editEntry(record.fileName))
                 }
             )
         }
-        composable(NavStates.NEW_ENTRY) {
-            EntryEditorScreen(
-                entry = null,
+        composable(NavStates.NEW_RECORD) {
+            RecordEditScreen(
+                record = null,
                 onSave = { title, text ->
-                    viewModel.saveEntry(title, text)
+                    viewModel.saveRecord(title, text)
                     navController.popBackStack()
                 },
                 onBack = { navController.popBackStack() }
             )
         }
-        composable(NavStates.EDIT_ENTRY) { backStackEntry ->
+        composable(NavStates.EDIT_RECORD) { backStackEntry ->
             val fileName = backStackEntry.arguments?.getString("fileName") ?: return@composable
-            val entries by viewModel.entries.collectAsState()
+            val entries by viewModel.records.collectAsState()
             val entry = entries.find { it.fileName == fileName }
 
             if (entry != null) {
-                EntryEditorScreen(
-                    entry = entry,
+                RecordEditScreen(
+                    record = entry,
                     onSave = { title, text ->
-                        viewModel.updateEntry(entry, title, text)
+                        viewModel.updateRecord(entry, title, text)
                         navController.popBackStack()
                     },
                     onBack = { navController.popBackStack() }
@@ -92,12 +92,12 @@ fun Task1Screen(viewModel: EntriesViewModel = viewModel()) {
 }
 
 @Composable
-fun EntriesListScreen(
-    viewModel: EntriesViewModel,
+fun RecordScreen(
+    viewModel: RecordsViewModel,
     onNewEntry: () -> Unit,
-    onOpenEntry: (Entry) -> Unit
+    onOpenEntry: (Record) -> Unit
 ) {
-    val entries by viewModel.entries.collectAsState()
+    val records by viewModel.records.collectAsState()
     var menuOpenFor by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -108,8 +108,8 @@ fun EntriesListScreen(
         },
 
         ) { paddingValues ->
-        if (entries.isEmpty()) {
-            EmptyEntriesState(
+        if (records.isEmpty()) {
+            EmptyRecordsState(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
@@ -119,10 +119,10 @@ fun EntriesListScreen(
                 contentPadding = paddingValues,
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(entries, key = { it.fileName }) { entry ->
+                items(records, key = { it.fileName }) { entry ->
                     Box {
-                        EntryItem(
-                            entry = entry,
+                        RecordItem(
+                            record = entry,
                             onClick = { onOpenEntry(entry) },
                             onLongClick = { menuOpenFor = entry.fileName }
                         )
@@ -133,7 +133,7 @@ fun EntriesListScreen(
                             DropdownMenuItem(
                                 text = { Text("Удалить") },
                                 onClick = {
-                                    viewModel.deleteEntry(entry)
+                                    viewModel.deleteRecord(entry)
                                     menuOpenFor = null
                                 }
                             )
@@ -146,73 +146,13 @@ fun EntriesListScreen(
 }
 
 @Composable
-fun EntryItem(entry: Entry, onClick: () -> Unit, onLongClick: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick
-            ),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            Text(
-                text = entry.title.ifBlank { "Без заголовка" },
-                style = MaterialTheme.typography.titleMedium
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = entry.preview.ifEmpty { "Пустая запись" },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = entry.dateFormatted,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            )
-        }
-    }
-}
-
-@Composable
-fun EmptyEntriesState(modifier: Modifier = Modifier) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "У вас пока нет записей",
-                style = MaterialTheme.typography.titleMedium
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "Нажмите +, чтобы создать первую",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-fun EntryEditorScreen(
-    entry: Entry?,
+fun RecordEditScreen(
+    record: Record?,
     onSave: (title: String, text: String) -> Unit,
     onBack: () -> Unit
 ) {
-    var title by remember { mutableStateOf(entry?.title ?: "") }
-    var text by remember { mutableStateOf(entry?.text ?: "") }
+    var title by remember { mutableStateOf(record?.title ?: "") }
+    var text by remember { mutableStateOf(record?.text ?: "") }
 
     Scaffold { paddingValues ->
         Column(
@@ -261,6 +201,66 @@ fun EntryEditorScreen(
                     Text("Сохранить")
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun RecordItem(record: Record, onClick: () -> Unit, onLongClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = record.title.ifBlank { "Без заголовка" },
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = record.preview.ifEmpty { "Пустая запись" },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = record.dateFormatted,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            )
+        }
+    }
+}
+
+@Composable
+fun EmptyRecordsState(modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "У вас пока нет записей",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Нажмите +, чтобы создать первую",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

@@ -4,7 +4,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-data class Entry(
+data class Record(
     val fileName: String,
     val title: String,
     val text: String,

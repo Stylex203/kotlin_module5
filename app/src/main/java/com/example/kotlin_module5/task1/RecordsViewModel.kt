@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
-class EntriesViewModel(application: Application) : AndroidViewModel(application) {
+class RecordsViewModel(application: Application) : AndroidViewModel(application) {
     val filesDir: File = application.filesDir
-    val _entries = MutableStateFlow<List<Entry>>(emptyList())
-    val entries: StateFlow<List<Entry>> = _entries.asStateFlow()
+    val _records = MutableStateFlow<List<Record>>(emptyList())
+    val records: StateFlow<List<Record>> = _records.asStateFlow()
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -24,11 +24,11 @@ class EntriesViewModel(application: Application) : AndroidViewModel(application)
                 .sortedByDescending { it.name }
                 .mapNotNull { parseFile(it) }
 
-            _entries.value = loaded
+            _records.value = loaded
         }
     }
 
-    fun saveEntry(title: String, text: String) {
+    fun saveRecord(title: String, text: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val timestamp = System.currentTimeMillis()
             val safeTitle = title.trim()
@@ -43,44 +43,44 @@ class EntriesViewModel(application: Application) : AndroidViewModel(application)
             val file = File(filesDir, fileName)
             file.writeText("${title.trim()}\n${text.trim()}", Charsets.UTF_8)
 
-            val newEntry = Entry(
+            val newRecord = Record(
                 fileName = fileName,
                 title = title.trim(),
                 text = text.trim(),
                 timestamp = timestamp
             )
 
-            _entries.value = listOf(newEntry) + _entries.value
+            _records.value = listOf(newRecord) + _records.value
         }
     }
 
-    fun updateEntry(entry: Entry, newTitle: String, newText: String) {
+    fun updateRecord(record: Record, newTitle: String, newText: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            val file = File(filesDir, entry.fileName)
+            val file = File(filesDir, record.fileName)
             file.writeText("${newTitle.trim()}\n${newText.trim()}", Charsets.UTF_8)
 
-            val updated = entry.copy(title = newTitle.trim(), text = newText.trim())
-            _entries.value = _entries.value.map {
-                if (it.fileName == entry.fileName) updated else it
+            val updated = record.copy(title = newTitle.trim(), text = newText.trim())
+            _records.value = _records.value.map {
+                if (it.fileName == record.fileName) updated else it
             }
         }
     }
 
-    fun deleteEntry(entry: Entry) {
+    fun deleteRecord(record: Record) {
         viewModelScope.launch(Dispatchers.IO) {
-            File(filesDir, entry.fileName).delete()
-            _entries.value = _entries.value.filter { it.fileName != entry.fileName }
+            File(filesDir, record.fileName).delete()
+            _records.value = _records.value.filter { it.fileName != record.fileName }
         }
     }
 
-    private fun parseFile(file: File): Entry? {
+    private fun parseFile(file: File): Record? {
         return try {
             val lines = file.readLines(Charsets.UTF_8)
             val title = lines.firstOrNull().orEmpty()
             val text = lines.drop(1).joinToString("\n")
             val timestamp = file.name.substringBefore("_").toLongOrNull()
                 ?: file.lastModified()
-            Entry(
+            Record(
                 fileName = file.name,
                 title = title,
                 text = text,
