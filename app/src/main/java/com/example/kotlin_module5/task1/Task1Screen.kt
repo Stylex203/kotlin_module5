@@ -1,45 +1,33 @@
 package com.example.kotlin_module5.task1
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,296 +35,232 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+
+object NavStates {
+    const val LIST = "list"
+    const val NEW_ENTRY = "new_entry"
+    const val EDIT_ENTRY = "edit_entry/{fileName}"
+
+    fun editEntry(fileName: String) = "edit_entry/$fileName"
+}
 
 @Composable
-fun Task1Screen() {
-    val context = LocalContext.current
-    val vm: DiaryViewModel = viewModel()
-    var screen by remember { mutableStateOf<DiaryScreen>(DiaryScreen.List) }
+fun Task1Screen(viewModel: EntriesViewModel = viewModel()) {
+    val navController = rememberNavController()
 
-    LaunchedEffect(Unit) {
-        vm.loadEntries(context)
-    }
+    NavHost(navController = navController, startDestination = NavStates.LIST) {
+        composable(NavStates.LIST) {
+            EntriesListScreen(
+                viewModel = viewModel,
+                onNewEntry = { navController.navigate(NavStates.NEW_ENTRY) },
+                onOpenEntry = { entry -> navController.navigate(NavStates.editEntry(entry.fileName))
+                }
+            )
+        }
+        composable(NavStates.NEW_ENTRY) {
+            EntryEditorScreen(
+                entry = null,
+                onSave = { title, text ->
+                    viewModel.saveEntry(title, text)
+                    navController.popBackStack()
+                },
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(NavStates.EDIT_ENTRY) { backStackEntry ->
+            val fileName = backStackEntry.arguments?.getString("fileName") ?: return@composable
+            val entries by viewModel.entries.collectAsState()
+            val entry = entries.find { it.fileName == fileName }
 
-    when (val s = screen) {
-        is DiaryScreen.List -> DiaryListScreen(
-            vm = vm,
-            onNewEntry = { screen = DiaryScreen.Edit() },
-            onOpenEntry = { fileName -> screen = DiaryScreen.Edit(fileName) }
-        )
-        is DiaryScreen.Edit -> DiaryEditScreen(
-            vm = vm,
-            fileName = s.fileName,
-            onBack = { screen = DiaryScreen.List }
-        )
+            if (entry != null) {
+                EntryEditorScreen(
+                    entry = entry,
+                    onSave = { title, text ->
+                        viewModel.updateEntry(entry, title, text)
+                        navController.popBackStack()
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun DiaryListScreen(
-    vm: DiaryViewModel,
+fun EntriesListScreen(
+    viewModel: EntriesViewModel,
     onNewEntry: () -> Unit,
-    onOpenEntry: (String) -> Unit
+    onOpenEntry: (Entry) -> Unit
 ) {
-    val context = LocalContext.current
-    val entries by vm.entries.collectAsState()
-    var menuFor by remember { mutableStateOf<String?>(null) }
+    val entries by viewModel.entries.collectAsState()
+    var menuOpenFor by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
-        containerColor = Color(0xFF7F77DD),
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onNewEntry,
-                containerColor = Color.White,
-                contentColor = Color(0xFF7F77DD),
-                shape = RoundedCornerShape(16.dp),
-            ) {
+            FloatingActionButton(onClick = onNewEntry) {
                 Icon(Icons.Default.Add, contentDescription = "Новая запись")
             }
-        }
-    ) { padding ->
+        },
 
+        ) { paddingValues ->
         if (entries.isEmpty()) {
-            //Пустой экран
-            Box(
+            EmptyEntriesState(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = "У вас пока нет записей",
-                        fontSize = 20.sp,
-                        color = Color.White
-                    )
-                    Text(
-                        text = "Нажмите +, чтобы создать первую",
-                        fontSize = 18.sp,
-                        color = Color.White
-                    )
-                }
-            }
+                    .padding(paddingValues)
+            )
         } else {
-            //Список записей
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                contentPadding = paddingValues,
+                modifier = Modifier.fillMaxSize()
             ) {
                 items(entries, key = { it.fileName }) { entry ->
                     Box {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .combinedClickable(
-                                    onClick = { onOpenEntry(entry.fileName) },
-                                    onLongClick = { menuFor = entry.fileName }
-                                ),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-
-                                    Text(
-                                        text = entry.title.ifEmpty { "Без заголовка" },
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-
-                                    Spacer(Modifier.height(3.dp))
-
-                                    Text(
-                                        text = entry.preview,
-                                        fontSize = 13.sp,
-                                        color = Color.Black,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-
-                                    Spacer(Modifier.height(6.dp))
-
-                                    Text(
-                                        text = entry.dateFormatted,
-                                        fontSize = 11.sp,
-                                        color = Color.Black.copy(alpha = 0.7f)
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = { menuFor = entry.fileName },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.MoreVert,
-                                        contentDescription = "Меню",
-                                        tint = Color.Black,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                        }
-
+                        EntryItem(
+                            entry = entry,
+                            onClick = { onOpenEntry(entry) },
+                            onLongClick = { menuOpenFor = entry.fileName }
+                        )
                         DropdownMenu(
-                            expanded = menuFor == entry.fileName,
-                            onDismissRequest = { menuFor = null }
+                            expanded = menuOpenFor == entry.fileName,
+                            onDismissRequest = { menuOpenFor = null }
                         ) {
                             DropdownMenuItem(
-                                text = {
-                                    Text("Удалить", color = MaterialTheme.colorScheme.error)
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                },
+                                text = { Text("Удалить") },
                                 onClick = {
-                                    vm.deleteEntry(context, entry.fileName)
-                                    menuFor = null
+                                    viewModel.deleteEntry(entry)
+                                    menuOpenFor = null
                                 }
                             )
                         }
                     }
                 }
-                item { Spacer(Modifier.height(72.dp)) }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DiaryEditScreen(
-    vm: DiaryViewModel,
-    fileName: String?,
-    onBack: () -> Unit
-) {
-    val context = LocalContext.current
-    var title by remember { mutableStateOf("") }
-    var body by remember { mutableStateOf("") }
-    val isNew = fileName == null
-
-    LaunchedEffect(fileName) {
-        if (fileName != null) {
-            val (t, b) = vm.readEntry(context, fileName)
-            title = t
-            body = b
-        }
-    }
-
-    Scaffold(
-        containerColor = Color(0xFF7F77DD),
-        topBar = {
-            TopAppBar(
-                title = { Text(if (isNew) "Новая запись" else "Редактировать", color = Color.White)},
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад",
-                            tint = Color.White
-                        )
-                    }
-                },
-                actions = {
-                    TextButton(
-                        onClick = {
-                            if (body.isNotBlank() || title.isNotBlank()) {
-                                vm.saveEntry(context, fileName, title, body)
-                                onBack()
-                            }
-                        }
-                    ) {
-                        Text(
-                            text = "Сохранить",
-                            color = Color.White,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 15.sp
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF7F77DD)
-                )
+fun EntryItem(entry: Entry, onClick: () -> Unit, onLongClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = entry.title.ifBlank { "Без заголовка" },
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = entry.preview.ifEmpty { "Пустая запись" },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = entry.dateFormatted,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             )
         }
-    ) { padding ->
+    }
+}
+
+@Composable
+fun EmptyEntriesState(modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "У вас пока нет записей",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Нажмите +, чтобы создать первую",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+fun EntryEditorScreen(
+    entry: Entry?,
+    onSave: (title: String, text: String) -> Unit,
+    onBack: () -> Unit
+) {
+    var title by remember { mutableStateOf(entry?.title ?: "") }
+    var text by remember { mutableStateOf(entry?.text ?: "") }
+
+    Scaffold { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(paddingValues)
+                .padding(16.dp)
         ) {
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                placeholder = {
-                    Text("Заголовок", color = Color.Black, fontSize = 14.sp)
-                },
+                label = { Text("Заголовок (необязательно)") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF7F77DD),
-                    unfocusedBorderColor = Color.White,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    cursorColor = Color(0xFF7F77DD)
-                ),
-                textStyle = LocalTextStyle.current.copy(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium
-                )
+                modifier = Modifier.fillMaxWidth()
             )
 
+            Spacer(Modifier.height(12.dp))
+
             OutlinedTextField(
-                value = body,
-                onValueChange = { body = it },
-                placeholder = {
-                    Text("Ваша запись...", color = Color.Black, fontSize = 14.sp)
-                },
+                value = text,
+                onValueChange = { text = it },
+                label = { Text("Текст записи") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF7F77DD),
-                    unfocusedBorderColor = Color.White,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    cursorColor = Color(0xFF7F77DD)
-                ),
-                textStyle = LocalTextStyle.current.copy(
-                    fontSize = 15.sp,
-                    lineHeight = 24.sp
-                )
+                minLines = 6
             )
+
+            Spacer(Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onBack,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Назад")
+                }
+                Button(
+                    onClick = { onSave(title, text) },
+                    enabled = text.isNotBlank(),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Сохранить")
+                }
+            }
         }
     }
 }
