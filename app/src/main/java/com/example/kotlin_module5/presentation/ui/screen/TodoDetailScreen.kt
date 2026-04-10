@@ -52,7 +52,7 @@ fun TodoDetailScreen(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = if (todo.isCompleted) "✅ Выполнено" else "⏳ В процессе",
+                text = if (todo.isCompleted) "Выполнено" else "В процессе",
                 color = if (todo.isCompleted)
                     MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant

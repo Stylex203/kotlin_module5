@@ -46,7 +46,7 @@ import com.example.kotlin_module5.presentation.viewmodel.TodoViewModel
 @Composable
 fun TodoListScreen(
     todoViewModel: TodoViewModel = viewModel(),
-    onTodoClick: (TodoItem) -> Unit   // ← новый параметр
+    onTodoClick: (TodoItem) -> Unit
 ) {
     val todos by todoViewModel.todos.collectAsStateWithLifecycle()
     val completedColor by todoViewModel.completedColor.collectAsStateWithLifecycle()
