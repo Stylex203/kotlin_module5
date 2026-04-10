@@ -44,7 +44,7 @@ import androidx.navigation.compose.rememberNavController
 object NavStates {
     const val RECORD_LIST = "record_list"
     const val NEW_RECORD = "new_record"
-    const val EDIT_RECORD = "edit_record"
+    const val EDIT_RECORD = "edit_record/{fileName}"
 
     fun editEntry(fileName: String) = "edit_record/$fileName"
 }

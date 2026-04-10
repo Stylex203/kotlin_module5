@@ -12,7 +12,7 @@ import java.io.File
 
 class RecordsViewModel(application: Application) : AndroidViewModel(application) {
     val filesDir: File = application.filesDir
-    val _records = MutableStateFlow<List<Record>>(emptyList())
+    private val _records = MutableStateFlow<List<Record>>(emptyList())
     val records: StateFlow<List<Record>> = _records.asStateFlow()
 
     init {
@@ -31,9 +31,11 @@ class RecordsViewModel(application: Application) : AndroidViewModel(application)
     fun saveRecord(title: String, text: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val timestamp = System.currentTimeMillis()
+
             val safeTitle = title.trim()
                 .replace(Regex("[^a-zA-Zа-яА-Я0-9_\\-]"), "_")
                 .take(50)
+
             val fileName = if (safeTitle.isNotEmpty()) {
                 "${timestamp}_${safeTitle}.txt"
             } else {
