@@ -28,7 +28,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,69 +45,59 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import coil.compose.rememberAsyncImagePainter
 import kotlinx.coroutines.launch
 import java.io.File
 
-private object NavStates {
-    const val GALLERY = "gallery"
-}
-
 @Composable
 fun Task2Screen(viewModel: GalleryViewModel = viewModel()) {
-    val navController = rememberNavController()
+    val context = LocalContext.current
+    val photos by viewModel.photos.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
-    NavHost(navController = navController, startDestination = NavStates.GALLERY) {
-        composable(NavStates.GALLERY) {
-            val context = LocalContext.current
-            val photos by viewModel.photos.collectAsState()
-            val snackbarHostState = remember { SnackbarHostState() }
-            val scope = rememberCoroutineScope()
+    // Файл, который передали камере — ждём результата съёмки
+    var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
 
-            var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
+    // Шаг 2: Камера сделала фото — добавляем в список
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            pendingPhotoFile?.let { viewModel.addPhoto(it) }
+        }
+        pendingPhotoFile = null
+    }
 
-            LaunchedEffect(Unit) { viewModel.loadPhotos(context) }
-
-            val cameraLauncher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.TakePicture()
-            ) { success ->
-                if (success) {
-                    pendingPhotoFile?.let { viewModel.addPhoto(it) }
-                }
-                pendingPhotoFile = null
-            }
-
-            val permissionLauncher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.RequestPermission()
-            ) { granted ->
-                if (granted) {
-                    val file = viewModel.createPhotoFile(context)
-                    pendingPhotoFile = file
-                    val uri = FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.provider",
-                        file
-                    )
-                    cameraLauncher.launch(uri)
-                }
-            }
-
-            GalleryScreen(
-                photos = photos,
-                snackbarHostState = snackbarHostState,
-                onTakePhoto = { permissionLauncher.launch(Manifest.permission.CAMERA) },
-                onExportPhoto = { file ->
-                    scope.launch {
-                        val ok = viewModel.exportToGallery(context, file)
-                        if (ok) snackbarHostState.showSnackbar("Фото добавлено в галерею")
-                    }
-                }
+    // Шаг 1: Получили разрешение — создаём файл и открываем камеру
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            val file = viewModel.createPhotoFile(context)
+            pendingPhotoFile = file
+            // FileProvider даёт камере безопасный доступ к нашему файлу
+            val uri = FileProvider.getUriForFile(
+                context, "${context.packageName}.provider", file
             )
+            cameraLauncher.launch(uri)
         }
     }
+
+    GalleryScreen(
+        photos = photos,
+        snackbarHostState = snackbarHostState,
+        // FAB нажат → запрашиваем разрешение на камеру
+        onTakePhoto = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+        onExportPhoto = { file ->
+            scope.launch {
+                val ok = viewModel.exportToGallery(context, file)
+                if (ok) {
+                    snackbarHostState.showSnackbar("Фото добавлено в галерею")
+                }
+            }
+        }
+    )
 }
 
 @Composable
@@ -141,31 +130,10 @@ fun GalleryScreen(
             }
         }
     ) { padding ->
-
         if (photos.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = "У вас пока нет фото",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFF1C1B1F)
-                    )
-                    Text(
-                        text = "Сделайте первое!",
-                        fontSize = 18.sp,
-                        color = Color.Black
-                    )
-                }
-            }
+            EmptyGalleryState(
+                modifier = Modifier.fillMaxSize().padding(padding)
+            )
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
@@ -175,10 +143,7 @@ fun GalleryScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(photos, key = { it.absolutePath }) { file ->
-                    PhotoItem(
-                        file = file,
-                        onExport = { onExportPhoto(file) }
-                    )
+                    PhotoItem(file = file, onExport = { onExportPhoto(file) })
                 }
             }
         }
@@ -186,10 +151,29 @@ fun GalleryScreen(
 }
 
 @Composable
-fun PhotoItem(
-    file: File,
-    onExport: () -> Unit
-) {
+fun EmptyGalleryState(modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "У вас пока нет фото",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF1C1B1F)
+            )
+            Text(
+                text = "Сделайте первое!",
+                fontSize = 18.sp,
+                color = Color.Black
+            )
+        }
+    }
+}
+
+@Composable
+fun PhotoItem(file: File, onExport: () -> Unit) {
     var showMenu by remember { mutableStateOf(false) }
 
     Box(
