@@ -56,10 +56,10 @@ fun TodoListScreen(
     var showColorMenu by remember { mutableStateOf(false) }
 
     val colorOptions = mapOf(
-        "green"  to "Зелёный",
-        "blue"   to "Синий",
+        "green" to "Зелёный",
+        "blue" to "Синий",
         "yellow" to "Жёлтый",
-        "red"    to "Красный"
+        "red" to "Красный"
     )
 
     Scaffold(
@@ -134,7 +134,6 @@ fun TodoListScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(todos, key = { it.id }) { todo ->
-                        // Modifier.clickable — нажатие открывает DetailScreen
                         Box(modifier = Modifier.clickable { onTodoClick(todo) }) {
                             TodoItemCard(
                                 todo = todo,

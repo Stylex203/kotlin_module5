@@ -20,7 +20,6 @@ fun AppNavigation() {
 
     when (val screen = currentScreen) {
         is Screen.List -> TodoListScreen(
-            // Передаём колбэк — при нажатии на карточку переходим на Detail
             onTodoClick = { todo -> currentScreen = Screen.Detail(todo) }
         )
         is Screen.Detail -> TodoDetailScreen(
