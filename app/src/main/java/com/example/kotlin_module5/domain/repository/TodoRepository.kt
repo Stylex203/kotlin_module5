@@ -8,6 +8,5 @@ interface TodoRepository {
     suspend fun addTodo(todo: TodoItem)
     suspend fun updateTodo(todo: TodoItem)
     suspend fun deleteTodo(todo: TodoItem)
-    // Однократный импорт из JSON в Room при первом запуске
     suspend fun importFromJsonIfNeeded()
 }

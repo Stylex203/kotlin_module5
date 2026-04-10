@@ -27,10 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kotlin_module5.domain.model.TodoItem
 
-/**
- * Карточка задачи — расширенная версия TodoItemCard из Модуля 3.
- * Добавлено: цвет фона из DataStore, кнопка удаления, кнопка редактирования.
- */
 @Composable
 fun TodoItemCard(
     todo: TodoItem,
@@ -39,14 +35,13 @@ fun TodoItemCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    // Цвет фона выполненной задачи берётся из DataStore
     val bgColor = if (todo.isCompleted) {
         when (completedColor) {
-            "green"  -> Color(0xFFE8F5E9)
-            "blue"   -> Color(0xFFE3F2FD)
+            "green" -> Color(0xFFE8F5E9)
+            "blue" -> Color(0xFFE3F2FD)
             "yellow" -> Color(0xFFFFFDE7)
-            "red"    -> Color(0xFFFFEBEE)
-            else     -> Color(0xFFE8F5E9)
+            "red" -> Color(0xFFFFEBEE)
+            else -> Color(0xFFE8F5E9)
         }
     } else {
         MaterialTheme.colorScheme.surfaceVariant

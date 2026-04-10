@@ -19,12 +19,6 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "todo_preferences"
 )
 
-/**
- * Репозиторий настроек через DataStore.
- * Хранит:
- * - цвет фона выполненных задач (строка: "green", "blue", "yellow", "red")
- * - флаг однократного импорта JSON
- */
 class TodoPreferences(private val context: Context) {
 
     companion object {
@@ -40,10 +34,6 @@ class TodoPreferences(private val context: Context) {
             } else throw e
         }
         .map { prefs -> prefs[COMPLETED_COLOR] ?: "green" }
-
-    val jsonImported: Flow<Boolean> = context.dataStore.data
-        .catch { emit(emptyPreferences()) }
-        .map { prefs -> prefs[JSON_IMPORTED] ?: false }
 
     suspend fun saveCompletedColor(color: String) {
         context.dataStore.edit { prefs -> prefs[COMPLETED_COLOR] = color }
