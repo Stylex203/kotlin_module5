@@ -17,10 +17,8 @@ class DiaryViewModel : ViewModel() {
 
     private val _entries = MutableStateFlow<List<DiaryEntry>>(emptyList())
     val entries: StateFlow<List<DiaryEntry>> = _entries
-
     private val dateFormat = SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault())
 
-    /** Полное сканирование папки — только один раз при запуске */
     fun loadEntries(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             val files = context.filesDir
@@ -31,7 +29,6 @@ class DiaryViewModel : ViewModel() {
         }
     }
 
-    /** Сохранить новую или обновить существующую запись */
     fun saveEntry(context: Context, fileName: String?, title: String, body: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val timestamp = System.currentTimeMillis()
@@ -49,17 +46,14 @@ class DiaryViewModel : ViewModel() {
             val current = _entries.value.toMutableList()
             val existingIndex = current.indexOfFirst { it.fileName == name }
             if (existingIndex >= 0) {
-                // обновляем на месте без пересканирования
                 current[existingIndex] = entry
             } else {
-                // добавляем в начало без пересканирования
                 current.add(0, entry)
             }
             _entries.value = current
         }
     }
 
-    /** Удалить запись без пересканирования */
     fun deleteEntry(context: Context, fileName: String) {
         viewModelScope.launch(Dispatchers.IO) {
             File(context.filesDir, fileName).delete()
@@ -67,7 +61,6 @@ class DiaryViewModel : ViewModel() {
         }
     }
 
-    /** Прочитать полный текст записи для экрана редактирования */
     suspend fun readEntry(context: Context, fileName: String): Pair<String, String> =
         withContext(Dispatchers.IO) {
             val text = File(context.filesDir, fileName)
