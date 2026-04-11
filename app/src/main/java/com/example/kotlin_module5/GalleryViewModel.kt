@@ -68,7 +68,7 @@ class GalleryViewModel : ViewModel() {
                 contentValues.put(MediaStore.Images.Media.IS_PENDING, 0)
                 context.contentResolver.update(uri, contentValues, null, null)
                 true
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 false
             }
         }
