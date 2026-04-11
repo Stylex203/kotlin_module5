@@ -10,9 +10,6 @@ data class Record(
     val text: String,
     val timestamp: Long
 ) {
-    val preview: String
-        get() = text.take(40).replace('\n', ' ')
-
     val dateFormatted: String
         get() = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
             .format(Date(timestamp))
