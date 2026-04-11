@@ -73,7 +73,7 @@ fun Task1Screen(viewModel: RecordsViewModel = viewModel()) {
             )
         }
         composable(NavStates.EDIT_RECORD) { backStackEntry ->
-            val fileName = backStackEntry.arguments?.getString("fileName") ?: return@composable
+            val fileName = backStackEntry.arguments?.getString("fileName")
             val entries by viewModel.records.collectAsState()
             val entry = entries.find { it.fileName == fileName }
 
