@@ -24,11 +24,9 @@ interface TodoDao {
     @Delete
     suspend fun delete(todo: TodoItemEntity)
 
-    // Flow — UI обновляется автоматически при изменении данных
     @Query("SELECT * FROM todos ORDER BY id DESC")
     fun getAll(): Flow<List<TodoItemEntity>>
 
-    // Для проверки однократного импорта JSON
     @Query("SELECT COUNT(*) FROM todos")
     suspend fun getCount(): Int
 }
