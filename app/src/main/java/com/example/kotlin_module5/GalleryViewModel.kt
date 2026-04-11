@@ -45,7 +45,7 @@ class GalleryViewModel : ViewModel() {
 
     suspend fun exportToGallery(context: Context, file: File): Boolean =
         withContext(Dispatchers.IO) {
-            runCatching {
+            try {
                 val contentValues = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, file.name)
                     put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
@@ -68,6 +68,8 @@ class GalleryViewModel : ViewModel() {
                 contentValues.put(MediaStore.Images.Media.IS_PENDING, 0)
                 context.contentResolver.update(uri, contentValues, null, null)
                 true
-            }.getOrDefault(false)
+            } catch (e: Exception) {
+                false
+            }
         }
 }
