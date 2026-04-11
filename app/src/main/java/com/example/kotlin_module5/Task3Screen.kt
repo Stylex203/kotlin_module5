@@ -62,10 +62,8 @@ fun Task3Screen(viewModel: GalleryViewModel = viewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Файл, который передали камере — ждём результата съёмки
     var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
 
-    // Шаг 2: Камера сделала фото — добавляем в список
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
@@ -75,14 +73,12 @@ fun Task3Screen(viewModel: GalleryViewModel = viewModel()) {
         pendingPhotoFile = null
     }
 
-    // Шаг 1: Получили разрешение — создаём файл и открываем камеру
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
             val file = viewModel.createPhotoFile(context)
             pendingPhotoFile = file
-            // FileProvider даёт камере безопасный доступ к нашему файлу
             val uri = FileProvider.getUriForFile(
                 context, "${context.packageName}.provider", file
             )
@@ -93,7 +89,6 @@ fun Task3Screen(viewModel: GalleryViewModel = viewModel()) {
     GalleryScreen(
         photos = photos,
         snackbarHostState = snackbarHostState,
-        // FAB нажат → запрашиваем разрешение на камеру
         onTakePhoto = { permissionLauncher.launch(Manifest.permission.CAMERA) },
         onExportPhoto = { file ->
             scope.launch {
