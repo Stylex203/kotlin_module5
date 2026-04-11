@@ -3,7 +3,6 @@ package com.example.kotlin_module5
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -53,39 +51,40 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
-fun Task3Screen() {
+fun Task3Screen(viewModel: GalleryViewModel = viewModel()) {
     val context = LocalContext.current
-    val vm: GalleryViewModel = viewModel()
-    val photos by vm.photos.collectAsState()
+    val photos by viewModel.photos.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.loadPhotos(context)
+    }
+
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Файл куда камера запишет фото
+    // Файл, который передали камере — ждём результата съёмки
     var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
 
-    LaunchedEffect(Unit) { vm.loadPhotos(context) }
-
-    // Лаунчер камеры
+    // Шаг 2: Камера сделала фото — добавляем в список
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
         if (success) {
-            pendingPhotoFile?.let { vm.addPhoto(it) }
+            pendingPhotoFile?.let { viewModel.addPhoto(it) }
         }
         pendingPhotoFile = null
     }
 
-    // Лаунчер разрешения камеры
+    // Шаг 1: Получили разрешение — создаём файл и открываем камеру
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            val file = vm.createPhotoFile(context)
+            val file = viewModel.createPhotoFile(context)
             pendingPhotoFile = file
+            // FileProvider даёт камере безопасный доступ к нашему файлу
             val uri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.provider",
-                file
+                context, "${context.packageName}.provider", file
             )
             cameraLauncher.launch(uri)
         }
@@ -94,17 +93,19 @@ fun Task3Screen() {
     GalleryScreen(
         photos = photos,
         snackbarHostState = snackbarHostState,
+        // FAB нажат → запрашиваем разрешение на камеру
         onTakePhoto = { permissionLauncher.launch(Manifest.permission.CAMERA) },
         onExportPhoto = { file ->
             scope.launch {
-                val ok = vm.exportToGallery(context, file)
-                if (ok) snackbarHostState.showSnackbar("Фото добавлено в галерею")
+                val ok = viewModel.exportToGallery(context, file)
+                if (ok) {
+                    snackbarHostState.showSnackbar("Фото добавлено в галерею")
+                }
             }
         }
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GalleryScreen(
     photos: List<File>,
@@ -135,31 +136,10 @@ fun GalleryScreen(
             }
         }
     ) { padding ->
-
         if (photos.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = "У вас пока нет фото",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFF1C1B1F)
-                    )
-                    Text(
-                        text = "Сделайте первое!",
-                        fontSize = 18.sp,
-                        color = Color.Black
-                    )
-                }
-            }
+            EmptyGalleryState(
+                modifier = Modifier.fillMaxSize().padding(padding)
+            )
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
@@ -169,22 +149,37 @@ fun GalleryScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(photos, key = { it.absolutePath }) { file ->
-                    PhotoItem(
-                        file = file,
-                        onExport = { onExportPhoto(file) }
-                    )
+                    PhotoItem(file = file, onExport = { onExportPhoto(file) })
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PhotoItem(
-    file: File,
-    onExport: () -> Unit
-) {
+fun EmptyGalleryState(modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "У вас пока нет фото",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF1C1B1F)
+            )
+            Text(
+                text = "Сделайте первое!",
+                fontSize = 18.sp,
+                color = Color.Black
+            )
+        }
+    }
+}
+
+@Composable
+fun PhotoItem(file: File, onExport: () -> Unit) {
     var showMenu by remember { mutableStateOf(false) }
 
     Box(
