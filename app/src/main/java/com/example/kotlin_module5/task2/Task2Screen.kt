@@ -47,6 +47,7 @@ fun Task2Screen(viewModel: GalleryViewModel = viewModel()) {
     val context = LocalContext.current
     val photos by viewModel.photos.collectAsState()
 
+    //выполняется один раз при создании
     LaunchedEffect(Unit) {
         viewModel.loadPhotos(context)
     }
