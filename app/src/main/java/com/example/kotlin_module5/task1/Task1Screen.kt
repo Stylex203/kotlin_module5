@@ -231,12 +231,12 @@ fun RecordItem(record: Record, onClick: () -> Unit, onLongClick: () -> Unit) {
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(Modifier.height(4.dp))
-            Text(
-                text = record.preview.ifEmpty { "Пустая запись" },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
+//            Text(
+//                text = record.preview.ifEmpty { "Пустая запись" },
+//                style = MaterialTheme.typography.bodyMedium,
+//                color = MaterialTheme.colorScheme.onSurfaceVariant,
+//                maxLines = 1
+//            )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = record.dateFormatted,
