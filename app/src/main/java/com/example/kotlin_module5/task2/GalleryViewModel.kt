@@ -17,7 +17,6 @@ class GalleryViewModel : ViewModel() {
     private val _photos = MutableStateFlow<List<File>>(emptyList())
     val photos: StateFlow<List<File>> = _photos
 
-    //Полное сканирование папки — только при запуске
     fun loadPhotos(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             val dir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
@@ -29,12 +28,10 @@ class GalleryViewModel : ViewModel() {
         }
     }
 
-    //Добавить новое фото в начало списка без пересканирования
     fun addPhoto(file: File) {
         _photos.value = listOf(file) + _photos.value
     }
 
-    //Создать пустой файл для записи камеры
     fun createPhotoFile(context: Context): File {
         val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val dir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
