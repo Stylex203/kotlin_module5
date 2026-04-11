@@ -47,15 +47,12 @@ fun Task2Screen(viewModel: GalleryViewModel = viewModel()) {
     val context = LocalContext.current
     val photos by viewModel.photos.collectAsState()
 
-    //выполняется один раз при создании
     LaunchedEffect(Unit) {
         viewModel.loadPhotos(context)
     }
 
-    // Файл, который передали камере — ждём результата съёмки
     var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
 
-    // Шаг 2: Камера сделала фото — добавляем в список
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
@@ -65,7 +62,6 @@ fun Task2Screen(viewModel: GalleryViewModel = viewModel()) {
         pendingPhotoFile = null
     }
 
-    // Шаг 1: Получили разрешение — создаём файл и открываем камеру
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
