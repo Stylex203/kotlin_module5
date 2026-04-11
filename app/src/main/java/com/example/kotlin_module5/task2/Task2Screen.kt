@@ -4,7 +4,6 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,14 +17,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +27,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberAsyncImagePainter
-import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
@@ -58,9 +50,6 @@ fun Task2Screen(viewModel: GalleryViewModel = viewModel()) {
     LaunchedEffect(Unit) {
         viewModel.loadPhotos(context)
     }
-
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     // Файл, который передали камере — ждём результата съёмки
     var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
@@ -82,7 +71,6 @@ fun Task2Screen(viewModel: GalleryViewModel = viewModel()) {
         if (granted) {
             val file = viewModel.createPhotoFile(context)
             pendingPhotoFile = file
-            // FileProvider даёт камере безопасный доступ к нашему файлу
             val uri = FileProvider.getUriForFile(
                 context, "${context.packageName}.provider", file
             )
@@ -92,26 +80,14 @@ fun Task2Screen(viewModel: GalleryViewModel = viewModel()) {
 
     GalleryScreen(
         photos = photos,
-        snackbarHostState = snackbarHostState,
-        // FAB нажат → запрашиваем разрешение на камеру
-        onTakePhoto = { permissionLauncher.launch(Manifest.permission.CAMERA) },
-        onExportPhoto = { file ->
-            scope.launch {
-                val ok = viewModel.exportToGallery(context, file)
-                if (ok) {
-                    snackbarHostState.showSnackbar("Фото добавлено в галерею")
-                }
-            }
-        }
+        onTakePhoto = { permissionLauncher.launch(Manifest.permission.CAMERA) }
     )
 }
 
 @Composable
 fun GalleryScreen(
     photos: List<File>,
-    snackbarHostState: SnackbarHostState,
-    onTakePhoto: () -> Unit,
-    onExportPhoto: (File) -> Unit
+    onTakePhoto: () -> Unit
 ) {
     Scaffold(
         containerColor = Color.LightGray,
@@ -123,16 +99,6 @@ fun GalleryScreen(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Сделать фото")
-            }
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState) { data ->
-                Snackbar(
-                    snackbarData = data,
-                    containerColor = Color.Blue,
-                    contentColor = Color.White,
-                    shape = RoundedCornerShape(12.dp)
-                )
             }
         }
     ) { padding ->
@@ -149,7 +115,7 @@ fun GalleryScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(photos, key = { it.absolutePath }) { file ->
-                    PhotoItem(file = file, onExport = { onExportPhoto(file) })
+                    PhotoItem(file = file)
                 }
             }
         }
@@ -179,17 +145,11 @@ fun EmptyGalleryState(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PhotoItem(file: File, onExport: () -> Unit) {
-    var showMenu by remember { mutableStateOf(false) }
-
+fun PhotoItem(file: File) {
     Box(
         modifier = Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
-            .combinedClickable(
-                onClick = { },
-                onLongClick = { showMenu = true }
-            )
     ) {
         Image(
             painter = rememberAsyncImagePainter(model = file),
@@ -197,18 +157,5 @@ fun PhotoItem(file: File, onExport: () -> Unit) {
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
-
-        DropdownMenu(
-            expanded = showMenu,
-            onDismissRequest = { showMenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text("Экспорт в галерею") },
-                onClick = {
-                    onExport()
-                    showMenu = false
-                }
-            )
-        }
     }
 }
