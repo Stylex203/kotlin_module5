@@ -37,8 +37,6 @@ class TodoRepositoryImpl(
     }
 
     override suspend fun importFromJsonIfNeeded() {
-        // Проверяем только по количеству в БД — игнорируем DataStore флаг
-        // это надёжнее чем флаг, который мог сохраниться при сбое
         val count = dao.getCount()
         Log.d("TodoImport", "Current DB count: $count")
 

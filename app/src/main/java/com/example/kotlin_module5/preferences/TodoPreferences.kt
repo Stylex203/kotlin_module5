@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 
-// Расширение создаёт единственный экземпляр DataStore на весь Context
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "todo_preferences"
 )

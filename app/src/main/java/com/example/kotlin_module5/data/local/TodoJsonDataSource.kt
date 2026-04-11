@@ -9,7 +9,6 @@ class TodoJsonDataSource(private val context: Context) {
 
     fun loadTodos(): List<TodoItemDto> {
         return try {
-            // Проверяем что файл вообще существует в assets
             val files = context.assets.list("") ?: emptyArray()
             Log.d("TodoJson", "Assets files: ${files.toList()}")
 
