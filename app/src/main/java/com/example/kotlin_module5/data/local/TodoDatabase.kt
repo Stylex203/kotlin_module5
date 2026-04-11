@@ -6,9 +6,6 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.kotlin_module5.data.model.TodoItemEntity
 
-/**
- * Класс Room Database — синглтон на всё приложение.
- */
 @Database(entities = [TodoItemEntity::class], version = 1, exportSchema = false)
 abstract class TodoDatabase : RoomDatabase() {
 

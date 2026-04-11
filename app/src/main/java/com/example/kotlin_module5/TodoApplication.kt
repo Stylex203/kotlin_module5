@@ -10,10 +10,6 @@ import com.example.kotlin_module5.domain.usecase.ToggleTodoUseCase
 import com.example.kotlin_module5.domain.usecase.UpdateTodoUseCase
 import com.example.kotlin_module5.preferences.TodoPreferences
 
-/**
- * Application — точка входа, инициализирует зависимости.
- * Аналог того что было бы в Hilt/Koin, но вручную.
- */
 class TodoApplication : Application() {
 
     lateinit var preferences: TodoPreferences

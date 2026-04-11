@@ -31,10 +31,6 @@ class TodoViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
-            // importFromJsonIfNeeded — suspend функция, ждём завершения.
-            // После того как она вставит данные в Room,
-            // dao.getAll() автоматически выдаст новые значения через Flow —
-            // и StateFlow выше обновится сам.
             app.repository.importFromJsonIfNeeded()
         }
     }

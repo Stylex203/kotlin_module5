@@ -9,10 +9,6 @@ import androidx.room.Update
 import com.example.kotlin_module5.data.model.TodoItemEntity
 import kotlinx.coroutines.flow.Flow
 
-/**
- * DAO — интерфейс доступа к данным Room.
- * Room генерирует реализацию через KSP автоматически.
- */
 @Dao
 interface TodoDao {
 

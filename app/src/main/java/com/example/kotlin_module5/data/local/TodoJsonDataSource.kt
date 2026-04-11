@@ -5,10 +5,6 @@ import android.util.Log
 import com.example.kotlin_module5.data.model.TodoItemDto
 import org.json.JSONArray
 
-/**
- * Источник данных из JSON-файла assets/todos.json.
- * Тот же класс, что был в Модуле 3 — читает начальные задачи.
- */
 class TodoJsonDataSource(private val context: Context) {
 
     fun loadTodos(): List<TodoItemDto> {

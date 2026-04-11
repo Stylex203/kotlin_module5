@@ -2,9 +2,6 @@ package com.example.kotlin_module5.data.model
 
 import org.json.JSONObject
 
-/**
- * DTO — Data Transfer Object для парсинга todos.json.
- */
 data class TodoItemDto(
     val id: Int,
     val title: String,

@@ -12,11 +12,6 @@ import kotlinx.coroutines.flow.first
 import android.util.Log
 import kotlinx.coroutines.flow.map
 
-/**
- * Реализация репозитория.
- * Объединяет Room (БД) и TodoJsonDataSource (начальные данные из JSON).
- * Аналог TodoRepositoryImpl из Модуля 3, но теперь с Room вместо in-memory.
- */
 class TodoRepositoryImpl(
     private val context: Context,
     private val preferences: TodoPreferences
